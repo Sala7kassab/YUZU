@@ -15,3 +15,4 @@ Next.js 15 App Router + TS (`src/`), Tailwind v4, motion + gsap + lenis, @react-
 
 ## Windows env
 C: drive is full. Before npm: `export npm_config_cache=f:/.npm-cache TEMP=f:/.tmp TMP=f:/.tmp`. Python = `py`.
+Higgsfield CLI: `export PATH="/f/.npm-global:$PATH"` then `higgsfield ...` (workspace Private selected). Cost: nano_banana_2=2cr, gpt_image_2=7cr/image.

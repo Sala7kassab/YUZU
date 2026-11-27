@@ -1,0 +1,23 @@
+[
+  {
+    "created_at": "2026-11-27T17:45:48.780354Z",
+    "display_name": "Nano Banana Pro",
+    "id": "7fed33c0-2059-4227-b72d-d2f937f31a19",
+    "job_type": "nano_banana_pro",
+    "min_result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3MISPgvvJBSpBoOwQU8GlTHzx2d/hf_20261127_174548_7fed33c0-2059-4227-b72d-d2f937f31a19_min.webp",
+    "params": {
+      "application": null,
+      "aspect_ratio": "3:4",
+      "batch_size": 1,
+      "height": 2400,
+      "input_image": null,
+      "input_images": [],
+      "prompt": "Young man with shoulder-length braids, early 20s, wearing an oversized forest green (#1F3D2B) crewneck sweatshirt, light washed baggy denim jeans, chunky sand-colored sneakers, one hand in pocket. Full-body studio fashion catalog photo, front-facing, relaxed natural pose, seamless pure white background, soft diffused key light from top-left, subtle contact shadow under feet, 85mm lens f/8, true-to-life fabric texture, head-to-toe framing with small margin, Gen-Z streetwear editorial, real skin texture, no text, no logo, no watermark.",
+      "resolution": "2k",
+      "surface": null,
+      "width": 1792
+    },
+    "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3MISPgvvJBSpBoOwQU8GlTHzx2d/hf_20261127_174548_7fed33c0-2059-4227-b72d-d2f937f31a19.png",
+    "status": "completed"
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "created_at": "2026-11-27T17:45:48.972262Z",
+    "display_name": "Nano Banana Pro",
+    "id": "4bf94acf-54a1-423f-bd3e-1216f12740c6",
+    "job_type": "nano_banana_pro",
+    "min_result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3MISPgvvJBSpBoOwQU8GlTHzx2d/hf_20261127_174548_4bf94acf-54a1-423f-bd3e-1216f12740c6_min.webp",
+    "params": {
+      "application": null,
+      "aspect_ratio": "3:4",
+      "batch_size": 1,
+      "height": 2400,
+      "input_image": null,
+      "input_images": [],
+      "prompt": "Oversized heavyweight hoodie in deep forest green (#1F3D2B) floating mid-air on an invisible ghost mannequin, slight 3/4 rotation, visible thick cotton fleece texture and dropped shoulders, crisp stitching, pale warm sand (#E8DCC4) seamless backdrop, soft volumetric studio light, high-end e-commerce product shot, centered with generous negative space on the left, no text, no logo.",
+      "resolution": "2k",
+      "surface": null,
+      "width": 1792
+    },
+    "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3MISPgvvJBSpBoOwQU8GlTHzx2d/hf_20261127_174548_4bf94acf-54a1-423f-bd3e-1216f12740c6.png",
+    "status": "completed"
+  }
+]
