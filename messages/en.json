@@ -1,0 +1,7 @@
+{
+  "nav": { "shop": "Shop", "looks": "Looks", "drop": "Drop 01", "bag": "Bag", "menu": "Menu", "close": "Close", "lang": "عربي" },
+  "product": { "add": "Add to bag", "added": "Added", "soldOut": "Sold out", "new": "New", "lowStock": "Only {n} left", "shopNow": "Shop now", "colors": "{n} colors" },
+  "look": { "inThisLook": "In this look", "complete": "Complete the look", "save": "Bundle all {n} and save {p}%", "addAll": "Add all", "prev": "Previous look", "next": "Next look", "hotspot": "Show {name}" },
+  "drop": { "live": "Live drop", "endsIn": "ends in" },
+  "footer": { "newsletter": "First access to drops. No spam.", "email": "Email address", "join": "Join", "rights": "All rights reserved." }
+}
