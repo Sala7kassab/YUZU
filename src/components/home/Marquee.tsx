@@ -4,7 +4,7 @@ import { pick } from "@/lib/i18n";
 export default function Marquee({ items, locale }: { items: L[]; locale: string }) {
   const row = [...items, ...items];
   return (
-    <div className="overflow-hidden border-y border-sand/10 bg-forest py-4 text-sand" aria-label={items.map((i) => pick(i, locale)).join(" · ")}>
+    <div className="w-full max-w-full overflow-x-clip border-y border-sand/10 bg-forest py-4 text-sand" aria-label={items.map((i) => pick(i, locale)).join(" · ")}>
       <div className="flex w-max motion-safe:[animation:marquee_32s_linear_infinite] rtl:motion-safe:[animation-name:marquee-rtl]" aria-hidden>
         {[0, 1].map((k) => (
           <div key={k} className="flex shrink-0">

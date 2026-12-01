@@ -17,7 +17,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
   return (
     <>
-      <Header brand={settings.brand} />
+      <Header brand={settings.brand} products={products} />
       <main>
         {sections.filter((s) => s.visible).map((s) => {
           switch (s.type) {

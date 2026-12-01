@@ -51,8 +51,8 @@ export default function TryTheLook({ title, sub, looks, products }: { title: L; 
             </div>
           </div>
 
-          <motion.div className="relative mt-4 h-[min(68dvh,700px)] min-h-[420px] cursor-grab touch-pan-y active:cursor-grabbing"
-            drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={0.15} dragSnapToOrigin
+          <motion.div className="relative mt-4 h-[min(68svh,700px)] min-h-[420px] cursor-grab touch-pan-y active:cursor-grabbing"
+            drag="x" dragDirectionLock dragConstraints={{ left: 0, right: 0 }} dragElastic={0.15} dragSnapToOrigin
             onDragEnd={(_, i) => { if (Math.abs(i.offset.x) > 50) go(i.offset.x < 0 ? dir : -dir); }}>
             {looks.map((l, i) => {
               let o = i - active;

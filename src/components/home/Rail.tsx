@@ -19,11 +19,13 @@ export default function Rail({ eyebrow, products }: { eyebrow: L; products: Prod
   const active = useTransform(scrollYProgress, (v) => Math.min(n - 1, Math.max(0, Math.floor(v * n))));
   // snap slide-by-slide with a spring instead of a continuous slide
   const sx = useSpring(useTransform(active, (a) => -a * 100), { stiffness: 120, damping: 22 });
-  const x = useTransform(sx, (v) => `${v}vw`);
+  // % of the track's own width — the track is exactly one slide wide, so each step
+  // moves one slide without ever depending on vw (which includes the notch area).
+  const x = useTransform(sx, (v) => `${v}%`);
 
   return (
     <section ref={ref} className="section-dark relative h-[380vh]">
-      <div className="sticky top-0 flex h-[100dvh] flex-col overflow-hidden">
+      <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden">
         <div className="z-10 flex items-end justify-between px-5 pb-6 pt-24 md:px-10">
           <p className="eyebrow text-purple">{pick(eyebrow, locale)}</p>
           <ProgressDots count={n} active={active} />
@@ -43,7 +45,7 @@ export default function Rail({ eyebrow, products }: { eyebrow: L; products: Prod
     const sold = p.stock <= 0;
     const img = p.floatImage ?? p.image;
     return (
-      <div className="flex h-full w-screen shrink-0 items-center" dir={locale === "ar" ? "rtl" : "ltr"}>
+      <div className="flex h-full w-full shrink-0 basis-full items-center" dir={locale === "ar" ? "rtl" : "ltr"}>
         <div className="mx-auto grid w-full max-w-[1400px] items-center gap-6 px-5 md:grid-cols-2 md:px-10">
           <div className="order-2 md:order-1">
             <motion.p className="text-[12px] tabular-nums text-sand/40" dir="ltr">{String(index + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</motion.p>
@@ -55,7 +57,7 @@ export default function Rail({ eyebrow, products }: { eyebrow: L; products: Prod
               {!sold && <Arrow className="size-4 rtl:rotate-180" />}
             </button>
           </div>
-          <div className="relative order-1 mx-auto aspect-[4/5] w-[min(100%,46dvh)] md:order-2 md:w-full md:max-w-[520px]">
+          <div className="relative order-1 mx-auto aspect-[4/5] w-[min(100%,46svh)] md:order-2 md:w-full md:max-w-[520px]">
             <Image src={img} alt={pick(p.name, locale)} fill sizes="(min-width:768px) 42vw, 90vw"
               className="object-contain drop-shadow-[0_30px_60px_rgba(0,0,0,0.4)]" />
           </div>

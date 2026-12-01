@@ -10,7 +10,11 @@ export type Product = {
   price: number; // EGP, display only — totals are always recomputed server-side
   image: string; // detail crop
   lookImage: string; // full model shot (hover)
-  floatImage?: string;
+  floatImage?: string; // cut-out on transparency
+  spin?: string[]; // 360° frame sequence, ordered (dashboard uploads these)
+  description: L;
+  details: L[];
+  sizes: string[];
   stock: number;
   category: "tops" | "bottoms";
   badge?: "new" | "drop";
@@ -21,7 +25,7 @@ export type Look = { id: string; image: string; title: L; hotspots: Hotspot[]; b
 
 type Base<T extends string, D> = { id: string; type: T; visible: boolean; data: D };
 export type Section =
-  | Base<"hero", { eyebrow: L; headline: L; sub: L; cta: L; image: string; dropLabel: L; dropEndsAt: string }>
+  | Base<"hero", { eyebrow: L; headline: L; sub: L; cta: L; image: string; video?: string; dropLabel: L; dropEndsAt: string }>
   | Base<"marquee", { items: L[] }>
   | Base<"tryTheLook", { title: L; sub: L; lookIds: string[] }>
   | Base<"rail", { eyebrow: L; productIds: string[] }>
@@ -32,4 +36,6 @@ export type SiteSettings = {
   brand: string;
   social: { label: string; href: string }[];
   footerColumns: { title: L; links: { label: L; href: string }[] }[];
+  sizeGuide: { size: string; chest: string; length: string }[];
+  sizeGuideNote: L;
 };

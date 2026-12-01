@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { SiteSettings } from "@/lib/content/types";
 import { pick } from "@/lib/i18n";
+import { Link } from "@/i18n/navigation";
 
 export default function Footer({ settings }: { settings: SiteSettings }) {
   const t = useTranslations("footer");
@@ -24,7 +25,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
                 <p className="eyebrow text-sand/45">{pick(c.title, locale)}</p>
                 <ul className="mt-4 space-y-2.5 text-[13px]">
                   {c.links.map((l) => (
-                    <li key={pick(l.label, locale)}><a className="text-sand/80 transition-colors hover:text-sand" href={l.href}>{pick(l.label, locale)}</a></li>
+                    <li key={pick(l.label, locale)}><Link className="text-sand/80 transition-colors hover:text-sand" href={l.href}>{pick(l.label, locale)}</Link></li>
                   ))}
                 </ul>
               </div>

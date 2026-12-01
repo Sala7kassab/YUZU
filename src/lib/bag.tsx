@@ -1,27 +1,140 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 
-// Client bag holds ids + qty only. Prices/totals are computed on the server at checkout (P3).
-type Item = { id: string; qty: number };
-type Bag = { items: Item[]; count: number; add: (ids: string[]) => void };
-const Ctx = createContext<Bag>({ items: [], count: 0, add: () => {} });
+// Client bag holds ids + sizes + qty only. Prices/totals are computed on the server at checkout.
+export type BagItem = { id: string; size?: string; qty: number };
+type LastAdded = { id: string; size?: string; n: number } | null;
+
+type Bag = {
+  items: BagItem[];
+  count: number;
+  subtotalIds: string[]; // one product id per line, in order — price these server-side
+  lastAdded: LastAdded;
+  add: (ids: string[]) => void;
+  addItem: (id: string, size?: string) => void;
+  remove: (id: string, size?: string) => void;
+  setQty: (id: string, qty: number, size?: string) => void;
+  clear: () => void;
+};
+
+const STORAGE_KEY = "yuzu-bag";
+const MAX_QTY = 20;
+
+const Ctx = createContext<Bag>({
+  items: [],
+  count: 0,
+  subtotalIds: [],
+  lastAdded: null,
+  add: () => {},
+  addItem: () => {},
+  remove: () => {},
+  setQty: () => {},
+  clear: () => {},
+});
+
+const sameLine = (i: BagItem, id: string, size?: string) => i.id === id && (i.size ?? "") === (size ?? "");
+const clamp = (n: number) => Math.min(MAX_QTY, Math.max(1, n));
+
+// Stored payload is untrusted: keep only well-formed lines, drop anything else.
+function parse(raw: string | null): BagItem[] {
+  if (!raw) return [];
+  try {
+    const data: unknown = JSON.parse(raw);
+    if (!Array.isArray(data)) return [];
+    const out: BagItem[] = [];
+    for (const row of data) {
+      if (!row || typeof row !== "object") continue;
+      const id = (row as BagItem).id;
+      if (typeof id !== "string" || !id) continue;
+      const size = (row as BagItem).size;
+      const qty = Number((row as BagItem).qty);
+      out.push({
+        id,
+        ...(typeof size === "string" && size ? { size } : {}),
+        qty: clamp(Number.isFinite(qty) ? Math.floor(qty) : 1),
+      });
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
 
 export function BagProvider({ children }: { children: React.ReactNode }) {
-  const [items, setItems] = useState<Item[]>([]);
+  const [items, setItems] = useState<BagItem[]>([]);
+  const [lastAdded, setLastAdded] = useState<LastAdded>(null);
+  const hydrated = useRef(false);
+
+  // localStorage is read after mount only, so SSR and first client render match.
   useEffect(() => {
-    try { setItems(JSON.parse(localStorage.getItem("yuzu-bag") || "[]")); } catch {}
+    setItems(parse(localStorage.getItem(STORAGE_KEY)));
   }, []);
+
+  // Skip the first write (it would clobber the stored bag before it is loaded).
+  useEffect(() => {
+    if (!hydrated.current) {
+      hydrated.current = true;
+      return;
+    }
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch {}
+  }, [items]);
+
+  // Kept for the existing callers (ProductCard / Rail / TryTheLook / QuickView): a plain
+  // list of ids, one qty bump per id, and the product's existing line grows instead of
+  // spawning a duplicate sizeless row.
   const add = useCallback((ids: string[]) => {
+    if (!ids.length) return;
     setItems((cur) => {
-      const next = [...cur];
+      const next = cur.map((i) => ({ ...i }));
       for (const id of ids) {
         const hit = next.find((i) => i.id === id);
-        if (hit) hit.qty += 1; else next.push({ id, qty: 1 });
+        if (hit) hit.qty = clamp(hit.qty + 1);
+        else next.push({ id, qty: 1 });
       }
-      localStorage.setItem("yuzu-bag", JSON.stringify(next));
       return next;
     });
+    const last = ids[ids.length - 1];
+    setLastAdded((p) => ({ id: last, n: (p?.n ?? 0) + 1 }));
   }, []);
-  return <Ctx.Provider value={{ items, count: items.reduce((s, i) => s + i.qty, 0), add }}>{children}</Ctx.Provider>;
+
+  const addItem = useCallback((id: string, size?: string) => {
+    if (!id) return;
+    setItems((cur) => {
+      const next = cur.map((i) => ({ ...i }));
+      const hit = next.find((i) => sameLine(i, id, size));
+      if (hit) hit.qty = clamp(hit.qty + 1);
+      else next.push(size ? { id, size, qty: 1 } : { id, qty: 1 });
+      return next;
+    });
+    setLastAdded((p) => ({ id, size, n: (p?.n ?? 0) + 1 }));
+  }, []);
+
+  // No size = remove every line of that product.
+  const remove = useCallback((id: string, size?: string) => {
+    setItems((cur) => (size === undefined ? cur.filter((i) => i.id !== id) : cur.filter((i) => !sameLine(i, id, size))));
+  }, []);
+
+  // qty <= 0 removes the line.
+  const setQty = useCallback((id: string, qty: number, size?: string) => {
+    const n = Math.floor(Number(qty));
+    setItems((cur) => {
+      if (!Number.isFinite(n) || n <= 0) return cur.filter((i) => !sameLine(i, id, size));
+      return cur.map((i) => (sameLine(i, id, size) ? { ...i, qty: clamp(n) } : i));
+    });
+  }, []);
+
+  const clear = useCallback(() => setItems([]), []);
+
+  const count = items.reduce((s, i) => s + i.qty, 0);
+  const subtotalIds = items.map((i) => i.id);
+
+  return (
+    <Ctx.Provider value={{ items, count, subtotalIds, lastAdded, add, addItem, remove, setQty, clear }}>
+      {children}
+    </Ctx.Provider>
+  );
 }
+
 export const useBag = () => useContext(Ctx);
