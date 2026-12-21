@@ -1,36 +1,25 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# YUZU
 
-## Getting Started
+An Arabic and English streetwear store built with **Next.js, React, TypeScript and Supabase**. Shoppers can browse the collection, select a size, review their bag and place a cash-on-delivery order.
 
-First, run the development server:
+## How checkout works
 
-```bash
+The browser sends product IDs, sizes, quantities and delivery details. The server validates the request with Zod and recalculates totals from the catalog. The database checks stock when it records the order. If an item sells out, checkout returns a message in the shopper’s language.
+
+- [Checkout action](src/app/actions/place-order.ts) handles validation, order submission and localized errors.
+- [Pricing logic](src/lib/pricing.ts) defines cart limits and calculates totals.
+- [Database migration](supabase/migrations/0001_init.sql) defines the tables and the `place_order` function.
+- [Locale layout](src/app/%5Blocale%5D/layout.tsx) switches text direction for Arabic and English.
+
+## Run locally
+
+Use Node.js 20 or later. From the repository root, run
+
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [English](http://localhost:3000/en) or [Arabic](http://localhost:3000/ar). You can explore the storefront with the [sample catalog](src/lib/content/seed.ts) before connecting a database.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+To test order placement, apply the [initial migration](supabase/migrations/0001_init.sql) to a development Supabase project, configure the Supabase variables in `.env.local` using [.env.example](.env.example), and restart the dev server. Checkout reports a configuration error when the database is unavailable.
