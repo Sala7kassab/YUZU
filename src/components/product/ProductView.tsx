@@ -23,7 +23,7 @@ export default function ProductView({
   const locale = useLocale();
   const t = useTranslations("pdp");
   const tp = useTranslations("product");
-  const { add } = useBag();
+  const { addItem } = useBag();
 
   const sold = p.stock <= 0;
   const shots = [p.image, p.lookImage, ...(p.floatImage ? [p.floatImage] : [])];
@@ -63,11 +63,11 @@ export default function ProductView({
 
   const onAdd = () => {
     if (sold) return;
-    if (!size) {
+    if (p.sizes.length && !size) {
       setNeed(true);
       return;
     }
-    add([p.id]);
+    addItem(p.id, size ?? undefined);
     setAdded(true);
     window.setTimeout(() => setAdded(false), 1600);
   };

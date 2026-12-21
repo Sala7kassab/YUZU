@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Rotate } from "@/components/Icons";
 
@@ -31,13 +31,6 @@ export default function Spin360({
   const tilt = useMotionValue(0);
   const smooth = useSpring(tilt, { stiffness: 150, damping: 22 });
   const rotateY = useTransform(smooth, [-1, 1], [-26, 26]);
-
-  useEffect(() => {
-    frames?.forEach((src) => {
-      const img = new window.Image();
-      img.src = src;
-    });
-  }, [frames]);
 
   const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -78,12 +71,11 @@ export default function Spin360({
     >
       {hasFrames ? (
         <Image
-          key={frame}
           src={frames![frame]}
           alt={alt}
           fill
           sizes={sizes}
-          priority={priority}
+          priority={priority && frame === 0}
           draggable={false}
           className="pointer-events-none select-none object-contain"
         />

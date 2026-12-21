@@ -3,12 +3,12 @@ import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
-import type { Product } from "@/lib/content/types";
+import type { BagProduct } from "@/lib/content/types";
 import { useBag } from "@/lib/bag";
 import { BagIcon } from "./Icons";
 import CartDrawer from "./bag/CartDrawer";
 
-export default function Header({ brand, products = [] }: { brand: string; products?: Product[] }) {
+export default function Header({ brand, products = [] }: { brand: string; products?: BagProduct[] }) {
   const t = useTranslations("nav");
   const tb = useTranslations("bag");
   const locale = useLocale();

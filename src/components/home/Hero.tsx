@@ -107,7 +107,7 @@ export default function Hero({ data, brand }: { data: D; brand: string }) {
           {pick(data.sub, locale)}
         </motion.div>
         <motion.div className="mt-7 w-fit" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.1 }}>
-          <ButtonLink href="/#looks" icon={<Arrow className="size-4 rtl:rotate-180" />}>
+          <ButtonLink href="/shop" icon={<Arrow className="size-4 rtl:rotate-180" />}>
             {pick(data.cta, locale)}
           </ButtonLink>
         </motion.div>

@@ -13,11 +13,6 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
         <div className="grid gap-12 md:grid-cols-[1fr_auto]">
           <div className="max-w-md">
             <p className="display text-[clamp(40px,8vw,96px)] leading-[0.85] text-sand" dir="ltr">YUZU</p>
-            <form className="mt-8 flex border-b border-sand/30 pb-2 focus-within:border-sand" action="#">
-              <input type="email" required placeholder={t("newsletter")} aria-label={t("email")}
-                className="w-full bg-transparent text-[14px] text-sand placeholder:text-sand/40 focus:outline-none" />
-              <button className="eyebrow shrink-0 ps-4 text-sand hover:text-white">{t("join")}</button>
-            </form>
           </div>
           <div className="grid grid-cols-2 gap-10">
             {settings.footerColumns.map((c) => (

@@ -1,14 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Alexandria, Archivo } from "next/font/google";
+import "@fontsource-variable/archivo/standard.css";
+import "@fontsource-variable/alexandria";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import Providers from "@/components/Providers";
 import "../globals.css";
-
-const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
-const alexandria = Alexandria({ subsets: ["arabic", "latin"], variable: "--font-alexandria", display: "swap" });
 
 export const metadata: Metadata = {
   title: "YUZU — Unisex streetwear",
@@ -22,7 +20,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   return (
-    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={`${archivo.variable} ${alexandria.variable}`}>
+    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
       <body className="antialiased">
         <NextIntlClientProvider>
           <Providers>{children}</Providers>

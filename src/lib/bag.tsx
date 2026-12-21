@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 
 // Client bag holds ids + sizes + qty only. Prices/totals are computed on the server at checkout.
 export type BagItem = { id: string; size?: string; qty: number };
@@ -12,6 +12,7 @@ type Bag = {
   lastAdded: LastAdded;
   add: (ids: string[]) => void;
   addItem: (id: string, size?: string) => void;
+  chooseSize: (id: string, previous: string | undefined, size: string) => void;
   remove: (id: string, size?: string) => void;
   setQty: (id: string, qty: number, size?: string) => void;
   clear: () => void;
@@ -27,6 +28,7 @@ const Ctx = createContext<Bag>({
   lastAdded: null,
   add: () => {},
   addItem: () => {},
+  chooseSize: () => {},
   remove: () => {},
   setQty: () => {},
   clear: () => {},
@@ -63,33 +65,28 @@ function parse(raw: string | null): BagItem[] {
 export function BagProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<BagItem[]>([]);
   const [lastAdded, setLastAdded] = useState<LastAdded>(null);
-  const hydrated = useRef(false);
-
-  // localStorage is read after mount only, so SSR and first client render match.
+  const [hydrated, setHydrated] = useState(false);
   useEffect(() => {
-    setItems(parse(localStorage.getItem(STORAGE_KEY)));
+    try {
+      setItems(parse(localStorage.getItem(STORAGE_KEY)));
+    } catch { /* Storage may be disabled. */ }
+    setHydrated(true);
   }, []);
 
-  // Skip the first write (it would clobber the stored bag before it is loaded).
   useEffect(() => {
-    if (!hydrated.current) {
-      hydrated.current = true;
-      return;
-    }
+    if (!hydrated) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     } catch {}
-  }, [items]);
+  }, [items, hydrated]);
 
-  // Kept for the existing callers (ProductCard / Rail / TryTheLook / QuickView): a plain
-  // list of ids, one qty bump per id, and the product's existing line grows instead of
-  // spawning a duplicate sizeless row.
+  // Quick adds await an explicit size in the drawer.
   const add = useCallback((ids: string[]) => {
     if (!ids.length) return;
     setItems((cur) => {
       const next = cur.map((i) => ({ ...i }));
       for (const id of ids) {
-        const hit = next.find((i) => i.id === id);
+        const hit = next.find((i) => sameLine(i, id));
         if (hit) hit.qty = clamp(hit.qty + 1);
         else next.push({ id, qty: 1 });
       }
@@ -111,9 +108,19 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
     setLastAdded((p) => ({ id, size, n: (p?.n ?? 0) + 1 }));
   }, []);
 
-  // No size = remove every line of that product.
+  const chooseSize = useCallback((id: string, previous: string | undefined, size: string) => {
+    setItems(cur => {
+      const source = cur.find(i => sameLine(i, id, previous));
+      if (!source || previous === size) return cur;
+      const dest = cur.find(i => sameLine(i, id, size));
+      if (!dest) return cur.map(i => i === source ? { ...i, size } : i);
+      if (source.qty + dest.qty > MAX_QTY) return cur;
+      return cur.filter(i => i !== source).map(i => i === dest ? { ...i, qty: i.qty + source.qty } : i);
+    });
+  }, []);
+
   const remove = useCallback((id: string, size?: string) => {
-    setItems((cur) => (size === undefined ? cur.filter((i) => i.id !== id) : cur.filter((i) => !sameLine(i, id, size))));
+    setItems(cur => cur.filter(i => !sameLine(i, id, size)));
   }, []);
 
   // qty <= 0 removes the line.
@@ -131,7 +138,7 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
   const subtotalIds = items.map((i) => i.id);
 
   return (
-    <Ctx.Provider value={{ items, count, subtotalIds, lastAdded, add, addItem, remove, setQty, clear }}>
+    <Ctx.Provider value={{ items, count, subtotalIds, lastAdded, add, addItem, chooseSize, remove, setQty, clear }}>
       {children}
     </Ctx.Provider>
   );

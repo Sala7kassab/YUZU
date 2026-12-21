@@ -55,12 +55,12 @@ function mapProduct(row: Row): Product {
     colorHex: str(row.color_hex),
     price: num(row.price),
     image: str(row.image),
-    lookImage: str(row.look_image),
+    lookImage: str(row.look_image).trim() || str(row.image),
     ...(floatImage ? { floatImage } : {}),
     spin: strArray(row.spin),
     description: toL(row.description, { en: "", ar: "" }),
     details: Array.isArray(row.details) ? row.details.map((d) => toL(d, { en: "", ar: "" })) : [],
-    sizes: strArray(row.sizes),
+    sizes: strArray(row.sizes).map((size) => size.trim()).filter(Boolean),
     stock: num(row.stock),
     category: row.category === "bottoms" ? "bottoms" : "tops",
     ...(badge ? { badge } : {}),
@@ -115,18 +115,13 @@ function mapSettings(data: unknown): SiteSettings {
 const loadProducts = cache(async (): Promise<Product[] | null> => {
   const supabase = await getSupabaseServer();
   if (!supabase) return null;
-  try {
-    const { data, error } = await supabase
-      .from("products")
-      .select("id,slug,name,color,color_hex,price,image,look_image,float_image,spin,description,details,sizes,stock,category,badge,sort")
-      .order("sort", { ascending: true })
-      .order("created_at", { ascending: false });
-    const rows = error ? null : (data as Row[] | null);
-    if (!rows || rows.length === 0) return null;
-    return rows.map(mapProduct);
-  } catch {
-    return null;
-  }
+  const { data, error } = await supabase
+    .from("products")
+    .select("id,slug,name,color,color_hex,price,image,look_image,float_image,spin,description,details,sizes,stock,category,badge,sort")
+    .order("sort", { ascending: true })
+    .order("created_at", { ascending: false });
+  if (error || !data) throw new Error("Could not load products", { cause: error });
+  return (data as Row[]).map(mapProduct);
 });
 
 const loadLooks = cache(async (): Promise<Look[] | null> => {
@@ -155,7 +150,7 @@ const loadSections = cache(async (): Promise<Section[] | null> => {
       .select("id,type,visible,data,sort")
       .order("sort", { ascending: true });
     const rows = error ? null : (data as Row[] | null);
-    if (!rows || rows.length === 0) return null;
+    if (!rows) return null;
     const mapped = rows.map(mapSection).filter((s): s is Section => s !== null);
     return mapped.length ? mapped : null;
   } catch {
@@ -183,15 +178,10 @@ export async function getHome() {
     loadSettings(),
   ]);
 
-  // Products, looks and sections cross-reference each other by id, so they move
-  // between seed and DB as one unit. A half-filled dashboard gets the seed home
-  // rather than a page that crashes on a missing product id.
-  const db = products && looks && sections ? { products, looks, sections } : null;
-
   return {
-    sections: db?.sections ?? seedSections,
-    products: db?.products ?? seedProducts,
-    looks: db?.looks ?? seedLooks,
+    sections: sections ?? seedSections,
+    products: products ?? seedProducts,
+    looks: looks ?? seedLooks,
     settings: settings ?? seedSettings,
   };
 }
@@ -201,17 +191,13 @@ export async function getShop() {
   return { products: products ?? seedProducts, settings: settings ?? seedSettings };
 }
 
+// Keep gallery URLs, spin frames and long descriptions out of cart-only payloads.
+export function bagCatalog(products: Product[]) {
+  return products.map(({ id, slug, name, price, stock, sizes, image, color }) =>
+    ({ id, slug, name, price, stock, sizes, image, color }));
+}
+
 export async function getProduct(slug: string) {
   const products = (await loadProducts()) ?? seedProducts;
   return products.find((p) => p.slug === slug) ?? null;
-}
-
-/**
- * Slug list for `generateStaticParams`. Kept synchronous on purpose: the product
- * route pre-renders with `dynamicParams = false` and calls this synchronously,
- * so changing its return shape would 404 every product page. DB-only slugs are
- * picked up when this and that route's params change together.
- */
-export function getProductSlugs() {
-  return seedProducts.map((p) => p.slug);
 }

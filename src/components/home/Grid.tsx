@@ -10,7 +10,7 @@ export default function Grid({ title, products }: { title: L; products: Product[
       <div className="mx-auto max-w-[1600px]">
         <h2 className="display mb-10 text-[clamp(32px,5vw,72px)] text-ink">{pick(title, locale)}</h2>
         <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4">
-          {products.map((p, i) => <ProductCard key={p.id} p={p} priority={i < 2} />)}
+          {products.map((p) => <ProductCard key={p.id} p={p} />)}
         </div>
       </div>
     </section>

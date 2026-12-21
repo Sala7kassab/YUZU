@@ -20,6 +20,8 @@ export type Product = {
   badge?: "new" | "drop";
 };
 
+export type BagProduct = Pick<Product, "id" | "slug" | "name" | "price" | "stock" | "sizes" | "image" | "color">;
+
 export type Hotspot = { productId: string; x: number; y: number }; // % of image
 export type Look = { id: string; image: string; title: L; hotspots: Hotspot[]; bundleDiscount: number };
 

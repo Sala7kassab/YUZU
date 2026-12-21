@@ -161,6 +161,8 @@ export function computeTotals(lines: CartLine[], catalog: readonly CatalogItem[]
     else merged.set(key, { ...l });
   }
 
+  const requested = new Map<string, number>();
+  for (const line of merged.values()) requested.set(line.id, (requested.get(line.id) ?? 0) + line.qty);
   const priced: PricedLine[] = [];
   let subtotal = 0;
   for (const l of merged.values()) {
@@ -178,7 +180,7 @@ export function computeTotals(lines: CartLine[], catalog: readonly CatalogItem[]
       unitPrice,
       lineTotal,
       stock: product.stock,
-      available: l.qty <= product.stock,
+      available: (requested.get(l.id) ?? 0) <= product.stock,
     });
   }
 
@@ -198,6 +200,13 @@ export type TotalsResult =
 export function computeTotalsSafe(lines: unknown, catalog: readonly CatalogItem[]): TotalsResult {
   const parsed = cartLinesSchema.safeParse(lines);
   if (!parsed.success) return { ok: false, error: "invalid_line" };
+  const byId = new Map(catalog.map(p => [p.id, p]));
+  for (const line of parsed.data) {
+    const product = byId.get(line.id);
+    if (product && (product.sizes.length ? !product.sizes.includes(line.size ?? "") : line.size !== undefined)) {
+      return { ok: false, error: "invalid_line" };
+    }
+  }
   if (parsed.data.length === 0) return { ok: false, error: "empty_cart" };
   try {
     return { ok: true, totals: computeTotals(parsed.data, catalog) };

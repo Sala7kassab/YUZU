@@ -131,6 +131,10 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
     return { ok: false, code: "invalid", reason, message: await messageFor(locale, key) };
   }
 
+  if (priced.totals.lines.some(line => !line.available)) {
+    return { ok: false, code: "invalid", reason: "insufficient_stock", message: await messageFor(locale, "stock") };
+  }
+
   // The RPC rebuilds each line from `products` and discards anything price-like.
   const args: Record<string, unknown> = {
     customer: {

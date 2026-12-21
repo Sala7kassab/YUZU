@@ -14,7 +14,7 @@ export default function QuickView({ product, onClose }: { product: Product | nul
   const t = useTranslations("quick");
   const tp = useTranslations("product");
   const tPdp = useTranslations("pdp");
-  const { add } = useBag();
+  const { addItem } = useBag();
   const [size, setSize] = useState<string | null>(null);
   const [need, setNeed] = useState(false);
   const [added, setAdded] = useState(false);
@@ -51,11 +51,11 @@ export default function QuickView({ product, onClose }: { product: Product | nul
 
   const onAdd = () => {
     if (!product || sold) return;
-    if (!size) {
+    if (product.sizes.length && !size) {
       setNeed(true);
       return;
     }
-    add([product.id]);
+    addItem(product.id, size ?? undefined);
     setAdded(true);
     window.setTimeout(() => setAdded(false), 1600);
   };
