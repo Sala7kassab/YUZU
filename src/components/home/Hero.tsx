@@ -13,20 +13,29 @@ const ease = [0.22, 1, 0.36, 1] as const;
 const GRAIN =
   "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>\")";
 
-function Countdown({ to }: { to: string }) {
-  const [left, setLeft] = useState<number | null>(null);
+function useDropTime(to: string) {
+  const [left, setLeft] = useState(0);
   useEffect(() => {
-    const tick = () => setLeft(Math.max(0, new Date(to).getTime() - Date.now()));
+    const deadline = Date.parse(to);
+    let timer: ReturnType<typeof setTimeout>;
+    function tick() {
+      const remaining = Number.isFinite(deadline) ? Math.max(0, deadline - Date.now()) : 0;
+      setLeft(Math.ceil(remaining / 1000) * 1000);
+      if (remaining > 0) timer = setTimeout(tick, Math.min(1000, remaining));
+    }
     tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
+    return () => clearTimeout(timer);
   }, [to]);
-  if (left === null) return <span className="tabular-nums opacity-0">00:00:00</span>;
+  return left;
+}
+
+function Countdown({ left }: { left: number }) {
   const h = Math.floor(left / 36e5), m = Math.floor((left % 36e5) / 6e4), s = Math.floor((left % 6e4) / 1e3);
   return <span className="tabular-nums" dir="ltr">{[h, m, s].map((n) => String(n).padStart(2, "0")).join(":")}</span>;
 }
 
 export default function Hero({ data, brand }: { data: D; brand: string }) {
+  const left = useDropTime(data.dropEndsAt);
   const locale = useLocale();
   const t = useTranslations("drop");
   const reduce = useReducedMotion();
@@ -60,7 +69,7 @@ export default function Hero({ data, brand }: { data: D; brand: string }) {
             className="absolute inset-0 size-full object-cover" autoPlay muted loop playsInline preload="metadata" poster={data.image}>
             <source src={data.video} type="video/mp4" />
           </motion.video>
-          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(232,220,196,0.55)_0%,rgba(232,220,196,0.10)_35%,rgba(232,220,196,0.65)_100%)] md:bg-[linear-gradient(90deg,rgba(232,220,196,0.94)_0%,rgba(232,220,196,0.55)_42%,rgba(232,220,196,0)_68%)]" />
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(232,220,196,0.94)_0%,rgba(232,220,196,0.84)_40%,rgba(232,220,196,0.06)_68%,rgba(232,220,196,0.65)_100%)] md:bg-[linear-gradient(90deg,rgba(232,220,196,0.94)_0%,rgba(232,220,196,0.55)_42%,rgba(232,220,196,0)_68%)]" />
         </>
       )}
 
@@ -103,7 +112,7 @@ export default function Hero({ data, brand }: { data: D; brand: string }) {
             </span>
           ))}
         </h1>
-        <motion.div className="mt-5 max-w-[34ch] text-[15px] leading-relaxed text-forest/75" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1 }}>
+        <motion.div className="mt-5 max-w-[34ch] text-[15px] leading-relaxed text-forest" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1 }}>
           {pick(data.sub, locale)}
         </motion.div>
         <motion.div className="mt-7 w-fit" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.1 }}>
@@ -113,16 +122,16 @@ export default function Hero({ data, brand }: { data: D; brand: string }) {
         </motion.div>
 
         {/* live drop — purple accent */}
-        <motion.div className="absolute end-[max(1.25rem,env(safe-area-inset-right))] top-[calc(env(safe-area-inset-top)+76px)] md:static md:mb-[max(24px,env(safe-area-inset-bottom))] md:mt-auto flex w-fit items-center gap-3 self-end bg-ink/90 px-4 py-3 text-[12px] text-sand backdrop-blur"
+        {left > 0 && <motion.div className="max-w-[calc(100%-2.5rem)] max-md:gap-2 max-md:px-2 absolute end-[max(1.25rem,env(safe-area-inset-right))] top-[calc(env(safe-area-inset-top)+76px)] md:static md:mb-[max(24px,env(safe-area-inset-bottom))] md:mt-auto flex w-fit items-center gap-3 self-end bg-ink/90 px-4 py-3 text-[12px] text-sand backdrop-blur"
           initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.4 }}>
           <span className="relative flex size-2">
             <span className="absolute inset-0 rounded-full bg-purple [animation:ping-soft_1.6s_ease-out_infinite]" />
             <span className="relative size-2 rounded-full bg-purple" />
           </span>
           <span className="eyebrow text-purple">{t("live")}</span>
-          <span className="opacity-70">{pick(data.dropLabel, locale)} · {t("endsIn")}</span>
-          <Countdown to={data.dropEndsAt} />
-        </motion.div>
+          <span className="min-w-0 truncate">{pick(data.dropLabel, locale)} · {t("endsIn")}</span>
+          <Countdown left={left} />
+        </motion.div>}
       </div>
     </section>
   );

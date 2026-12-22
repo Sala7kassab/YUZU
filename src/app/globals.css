@@ -77,3 +77,12 @@ input, select, textarea { font-size: 16px; } /* no iOS zoom */
 @keyframes marquee { to { transform: translateX(-50%); } }
 @keyframes marquee-rtl { to { transform: translateX(50%); } }
 @keyframes ping-soft { 0% { transform: scale(1); opacity: .7 } 100% { transform: scale(2.6); opacity: 0 } }
+
+/* Constrain the newsletter and wordmark to their own grid track. */
+@media (max-width: 767px) {
+  footer .grid.gap-12 { grid-template-columns: minmax(0, 1fr); }
+  footer .grid > *, footer form input { min-width: 0; }
+  footer svg { max-width: 100%; height: auto; }
+  footer a { overflow-wrap: anywhere; }
+  footer .flex.gap-5 { flex-wrap: wrap; }
+}
