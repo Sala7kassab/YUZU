@@ -13,7 +13,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const { locale } = await params;
   setRequestLocale(locale);
   const { sections, products, looks, settings } = await getHome();
-  const byId = (id: string) => products.find((p) => p.id === id)!;
+  const byId = new Map(products.map(p => [p.id, p]));
+  const resolve = (ids: string[]) => ids?.flatMap(id => byId.get(id) ?? []) ?? [];
 
   return (
     <>
@@ -25,15 +26,22 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               return <Hero key={s.id} data={s.data} brand={settings.brand} />;
             case "marquee":
               return <Marquee key={s.id} items={s.data.items} locale={locale} />;
-            case "tryTheLook":
-              return <TryTheLook key={s.id} title={s.data.title} sub={s.data.sub}
-                looks={looks.filter((l) => s.data.lookIds.includes(l.id))} products={products} />;
-            case "rail":
-              return <Rail key={s.id} eyebrow={s.data.eyebrow} products={s.data.productIds.map(byId)} />;
+            case "tryTheLook": {
+              const selected = looks.filter(l => s.data.lookIds?.includes(l.id) &&
+                l.hotspots.some(h => byId.has(h.productId)));
+              return selected.length ? <TryTheLook key={s.id} title={s.data.title} sub={s.data.sub}
+                looks={selected} products={products} /> : null;
+            }
+            case "rail": {
+              const selected = resolve(s.data.productIds);
+              return selected.length ? <Rail key={s.id} eyebrow={s.data.eyebrow} products={selected} /> : null;
+            }
             case "manifesto":
               return <Manifesto key={s.id} text={s.data.text} />;
-            case "grid":
-              return <Grid key={s.id} title={s.data.title} products={s.data.productIds.map(byId)} />;
+            case "grid": {
+              const selected = resolve(s.data.productIds);
+              return <Grid key={s.id} title={s.data.title} products={selected.length ? selected : products.slice(0, 8)} />;
+            }
           }
         })}
       </main>

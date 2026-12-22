@@ -21,7 +21,6 @@ export default function TryTheLook({ title, sub, looks, products }: { title: L; 
   const items = look.hotspots.map((h) => products.find((p) => p.id === h.productId)).filter((p): p is Product => !!p);
   const available = items.filter((p) => p.stock > 0);
   const total = available.reduce((s, p) => s + p.price, 0);
-  const bundle = Math.round(total * (1 - look.bundleDiscount / 100));
   const go = (d: number) => { setActive((a) => (a + d + n) % n); setFocus(null); };
 
   useEffect(() => {
@@ -68,7 +67,7 @@ export default function TryTheLook({ title, sub, looks, products }: { title: L; 
                   style={{ transformOrigin: "50% 100%" }}
                   onClick={() => !isActive && (setActive(i), setFocus(null))}>
                   <Image src={l.image} alt={pick(l.title, locale)} fill sizes="(min-width: 1024px) 40vw, 80vw" draggable={false}
-                    className="select-none object-cover mix-blend-multiply" priority={i === 0} />
+                    className="select-none object-cover mix-blend-multiply" />
                   {isActive && l.hotspots.map((h, k) => {
                     const p = products.find((x) => x.id === h.productId);
                     if (!p) return null;
@@ -135,11 +134,9 @@ export default function TryTheLook({ title, sub, looks, products }: { title: L; 
               <div className="flex items-end justify-between gap-4">
                 <div>
                   <p className="text-[14px] font-medium">{t("complete")}</p>
-                  <p className="mt-1 text-[12px] text-ink/55">{t("save", { n: available.length, p: look.bundleDiscount })}</p>
                 </div>
                 <div className="text-end tabular-nums">
-                  <p className="text-[12px] text-ink/40 line-through">{money(total, locale)}</p>
-                  <p className="text-[18px] font-semibold">{money(bundle, locale)}</p>
+                  <p className="text-[18px] font-semibold">{money(total, locale)}</p>
                 </div>
               </div>
               <motion.button whileTap={{ scale: 0.98 }} onClick={() => add(available.map((p) => p.id))}

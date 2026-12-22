@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
-import type { Product } from "@/lib/content/types";
+import type { BagProduct } from "@/lib/content/types";
 import { useBag } from "@/lib/bag";
 import { money, pick } from "@/lib/i18n";
 import {
@@ -45,7 +45,7 @@ function normalizePhone(v: string) {
 
 const isField = (v: unknown): v is Field => typeof v === "string" && FIELD_ORDER.includes(v as Field);
 
-export default function CheckoutForm({ products }: { products: Product[] }) {
+export default function CheckoutForm({ products }: { products: BagProduct[] }) {
   const locale = useLocale();
   const t = useTranslations("checkout");
   const { items, count, clear } = useBag();
@@ -83,7 +83,8 @@ export default function CheckoutForm({ products }: { products: Product[] }) {
                 : t("errors.invalid")
       : null;
 
-  const blocked = known.length === 0 || missing.length > 0 || !priced.ok;
+  const overStock = new Map(totals?.lines.filter(l => !l.available).map(l => [JSON.stringify([l.id, l.size]), l.stock]));
+  const blocked = overStock.size > 0 || known.length === 0 || missing.length > 0 || !priced.ok;
   // Some bag lines cannot be priced at all (delisted product, or a broken line).
   const unavailable = missing.length > 0 || !priced.ok;
 
@@ -227,6 +228,7 @@ export default function CheckoutForm({ products }: { products: Product[] }) {
                 const product = byId.get(line.id);
                 if (!product) return null;
                 const name = pick(product.name, locale);
+                const limit = overStock.get(JSON.stringify([line.id, line.size]));
                 return (
                   <li key={`${line.id}::${line.size ?? ""}`} className="flex gap-3 border-b border-ink/10 py-3 last:border-b-0">
                     <div className="relative h-16 w-12 shrink-0 overflow-hidden bg-white">
@@ -238,9 +240,9 @@ export default function CheckoutForm({ products }: { products: Product[] }) {
                         {pick(product.color, locale)}
                         {line.size ? ` · ${line.size}` : ""} · ×{line.qty}
                       </p>
-                      {line.qty > product.stock ? (
+                      {limit !== undefined ? (
                         <p className="mt-1 text-[11px] text-purple">
-                          {product.stock <= 0 ? t("soldOut") : t("stockLeft", { n: product.stock })}
+                          {limit <= 0 ? t("soldOut") : t("stockLeft", { n: limit })}
                         </p>
                       ) : null}
                     </div>

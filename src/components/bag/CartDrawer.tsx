@@ -3,7 +3,7 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
-import type { Product } from "@/lib/content/types";
+import type { BagProduct } from "@/lib/content/types";
 import { useBag } from "@/lib/bag";
 import { money, pick } from "@/lib/i18n";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -24,20 +24,24 @@ export default function CartDrawer({
 }: {
   open: boolean;
   onClose: () => void;
-  products: Product[];
+  products: BagProduct[];
 }) {
   const locale = useLocale();
   const t = useTranslations("bag");
-  const { items, count, remove, setQty } = useBag();
+  const { items, count, chooseSize, remove, setQty } = useBag();
+  const pdp = useTranslations("pdp");
   const rtl = locale === "ar";
   const panel = useRef<HTMLDivElement>(null);
   const restore = useRef<HTMLElement | null>(null);
 
   // Price every line from the catalog we were handed — never from anything the client stored.
+  const catalog = new Map(products.map(p => [p.id, p]));
+  const missing = items.filter(item => !catalog.has(item.id));
   const lines = items.flatMap((item) => {
-    const product = products.find((p) => p.id === item.id);
+    const product = catalog.get(item.id);
     return product ? [{ item, product }] : [];
   });
+  const needsSize = lines.some(({item, product}) => product.sizes.length && !product.sizes.includes(item.size ?? ""));
   const subtotal = lines.reduce((sum, l) => sum + l.product.price * l.item.qty, 0);
   const offscreen = rtl ? "-100%" : "100%";
 
@@ -117,7 +121,13 @@ export default function CartDrawer({
               data-lenis-prevent
               className="flex-1 overflow-y-auto overscroll-contain ps-[max(1.25rem,env(safe-area-inset-left))] pe-[max(1.25rem,env(safe-area-inset-right))]"
             >
-              {lines.length === 0 ? (
+              {missing.map(item => (
+                <div className="flex items-center justify-between py-4" key={JSON.stringify([item.id, item.size])}>
+                  <span>{locale === "ar" ? "منتج لم يعد متاحًا" : "Unavailable item"} · {item.id} {item.size}</span>
+                  <button type="button" onClick={() => remove(item.id, item.size)}>{t("remove")}</button>
+                </div>
+              ))}
+              {items.length === 0 ? (
                 <div className="flex min-h-full flex-col items-center justify-center gap-3 py-20 text-center">
                   <BagIcon className="size-8 text-ink/25" />
                   <p className="text-[15px] font-medium">{t("empty")}</p>
@@ -131,7 +141,8 @@ export default function CartDrawer({
                   <AnimatePresence initial={false}>
                     {lines.map(({ item, product }) => {
                       const name = pick(product.name, locale);
-                      const maxed = product.stock > 0 && item.qty >= product.stock;
+                      const remaining = product.sizeStock?.[item.size ?? ""] ?? product.stock;
+                      const maxed = item.qty >= Math.min(20, remaining);
                       return (
                         <motion.li
                           key={`${item.id}::${item.size ?? ""}`}
@@ -152,8 +163,16 @@ export default function CartDrawer({
                                 <p className="truncate text-[14px] font-medium">{name}</p>
                                 <p className="mt-1 text-[12px] text-ink/55">
                                   {pick(product.color, locale)}
-                                  {item.size ? ` · ${item.size}` : ""}
                                 </p>
+                                {product.sizes.length > 0 && (
+                                  <select className="mt-1 max-w-full border p-1" aria-label={pdp("size") + " — " + name}
+                                    value={product.sizes.includes(item.size ?? "") ? item.size : ""}
+                                    onChange={e => chooseSize(item.id, item.size, e.target.value)}>
+                                    <option value="" disabled>{pdp("chooseSize")}</option>
+                                    {product.sizes.map(size => <option key={size} value={size}
+                                      disabled={product.sizeStock?.[size] === 0 || items.some(i => i !== item && i.id === item.id && i.size === size && i.qty + item.qty > Math.min(20, product.sizeStock?.[size] ?? product.stock))}>{size}</option>)}
+                                  </select>
+                                )}
                               </div>
                               <p className="shrink-0 text-[13px] tabular-nums">{money(product.price * item.qty, locale)}</p>
                             </div>
@@ -200,15 +219,15 @@ export default function CartDrawer({
               )}
             </div>
 
-            {lines.length > 0 && (
+            {lines.length > 0 && !missing.length && (
               <div className="border-t border-ink/10 ps-[max(1.25rem,env(safe-area-inset-left))] pe-[max(1.25rem,env(safe-area-inset-right))] pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-4">
                 <div className="flex items-baseline justify-between gap-4">
                   <span className="eyebrow text-ink/45">{t("subtotal")}</span>
                   <span className="text-[16px] tabular-nums">{money(subtotal, locale)}</span>
                 </div>
-                <ButtonLink href="/checkout" onClick={onClose} size="lg" className="mt-4 w-full">
+                {needsSize ? <p role="status" className="pt-4">{pdp("chooseSize")}</p> : <ButtonLink href="/checkout" onClick={onClose} size="lg" className="mt-4 w-full">
                   {t("checkout")}
-                </ButtonLink>
+                </ButtonLink>}
               </div>
             )}
           </motion.div>

@@ -14,7 +14,7 @@ export default function QuickView({ product, onClose }: { product: Product | nul
   const t = useTranslations("quick");
   const tp = useTranslations("product");
   const tPdp = useTranslations("pdp");
-  const { add } = useBag();
+  const { addItem } = useBag();
   const [size, setSize] = useState<string | null>(null);
   const [need, setNeed] = useState(false);
   const [added, setAdded] = useState(false);
@@ -51,11 +51,11 @@ export default function QuickView({ product, onClose }: { product: Product | nul
 
   const onAdd = () => {
     if (!product || sold) return;
-    if (!size) {
+    if (product.sizes.length && !size) {
       setNeed(true);
       return;
     }
-    add([product.id]);
+    addItem(product.id, size ?? undefined);
     setAdded(true);
     window.setTimeout(() => setAdded(false), 1600);
   };
@@ -112,6 +112,8 @@ export default function QuickView({ product, onClose }: { product: Product | nul
                       setSize(s);
                       setNeed(false);
                     }}
+                    disabled={product.sizeStock?.[s] === 0}
+                    style={{ opacity: product.sizeStock?.[s] === 0 ? 0.4 : 1 }}
                     aria-pressed={size === s}
                     className={`relative h-10 min-w-11 border px-3 text-[12px] transition-colors ${
                       size === s ? "border-forest text-sand" : "border-ink/15 hover:border-ink/40"

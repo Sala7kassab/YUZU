@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { connection } from "next/server";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 
@@ -33,6 +34,8 @@ export function isSupabaseConfigured(): boolean {
  * them, so public content queries stay static-renderable.
  */
 export const getSupabaseServer = cache(async () => {
+  // A configured catalog can change after the deployment was built.
+  await connection();
   if (!isSupabaseConfigured()) return null;
   try {
     return createServerClient(url(), anonKey(), {

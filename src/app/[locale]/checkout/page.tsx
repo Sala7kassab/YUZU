@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { getShop } from "@/lib/content";
+import { bagCatalog, getShop } from "@/lib/content";
 import Header from "@/components/Header";
 import Footer from "@/components/home/Footer";
 import CheckoutForm from "@/components/checkout/CheckoutForm";
@@ -16,7 +16,9 @@ export default async function CheckoutPage({ params }: { params: Promise<{ local
   setRequestLocale(locale);
   // The bag lives in localStorage, so the summary is priced in the client form;
   // this shell only needs the catalog (for names/prices/images) and the chrome.
-  const { products, settings } = await getShop();
+  const shop = await getShop();
+  const products = bagCatalog(shop.products);
+  const { settings } = shop;
   const t = await getTranslations("checkout");
 
   return (

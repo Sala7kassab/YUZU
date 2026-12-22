@@ -100,13 +100,9 @@ export const sections: Section[] = [
 
 export const settings: SiteSettings = {
   brand: "YUZU",
-  social: [
-    { label: "Instagram", href: "https://instagram.com" },
-    { label: "TikTok", href: "https://tiktok.com" },
-  ],
+  social: [],
   footerColumns: [
     { title: { en: "Shop", ar: "المتجر" }, links: [{ label: { en: "New in", ar: "وصل جديد" }, href: "/#new" }, { label: { en: "All products", ar: "كل المنتجات" }, href: "/shop" }, { label: { en: "Lookbook", ar: "اللوكات" }, href: "/#looks" }] },
-    { title: { en: "Help", ar: "المساعدة" }, links: [{ label: { en: "Track order", ar: "تتبع طلبك" }, href: "/#" }, { label: { en: "Shipping & returns", ar: "الشحن والاستبدال" }, href: "/#" }, { label: { en: "Size guide", ar: "دليل المقاسات" }, href: "/#" }] },
   ],
   sizeGuide: [
     { size: "XS", chest: "104", length: "66" },

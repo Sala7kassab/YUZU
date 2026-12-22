@@ -29,7 +29,7 @@ export const MAX_CART_LINES = 40;
 export type CartLine = { id: string; size?: string; qty: number };
 
 /** The slice of a product pricing actually needs. */
-export type CatalogItem = Pick<Product, "id" | "slug" | "name" | "price" | "stock" | "sizes">;
+export type CatalogItem = Pick<Product, "id" | "slug" | "name" | "price" | "stock" | "sizeStock" | "sizes">;
 
 export type PricedLine = {
   id: string;
@@ -161,11 +161,15 @@ export function computeTotals(lines: CartLine[], catalog: readonly CatalogItem[]
     else merged.set(key, { ...l });
   }
 
+  const requested = new Map<string, number>();
+  for (const line of merged.values()) requested.set(line.id, (requested.get(line.id) ?? 0) + line.qty);
   const priced: PricedLine[] = [];
   let subtotal = 0;
   for (const l of merged.values()) {
     const product = byId.get(l.id);
     if (!product) throw new PricingError(l.id);
+    const stock = product.sizeStock ? (product.sizeStock[l.size ?? ""] ?? 0) : product.stock;
+    const quantity = product.sizeStock ? l.qty : (requested.get(l.id) ?? 0);
     const unitPrice = round(product.price);
     const lineTotal = round(unitPrice * l.qty);
     subtotal += lineTotal;
@@ -177,8 +181,8 @@ export function computeTotals(lines: CartLine[], catalog: readonly CatalogItem[]
       qty: l.qty,
       unitPrice,
       lineTotal,
-      stock: product.stock,
-      available: l.qty <= product.stock,
+      stock,
+      available: quantity <= stock,
     });
   }
 
@@ -198,6 +202,13 @@ export type TotalsResult =
 export function computeTotalsSafe(lines: unknown, catalog: readonly CatalogItem[]): TotalsResult {
   const parsed = cartLinesSchema.safeParse(lines);
   if (!parsed.success) return { ok: false, error: "invalid_line" };
+  const byId = new Map(catalog.map(p => [p.id, p]));
+  for (const line of parsed.data) {
+    const product = byId.get(line.id);
+    if (product && (product.sizes.length ? !product.sizes.includes(line.size ?? "") : line.size !== undefined)) {
+      return { ok: false, error: "invalid_line" };
+    }
+  }
   if (parsed.data.length === 0) return { ok: false, error: "empty_cart" };
   try {
     return { ok: true, totals: computeTotals(parsed.data, catalog) };
