@@ -141,7 +141,8 @@ export default function CartDrawer({
                   <AnimatePresence initial={false}>
                     {lines.map(({ item, product }) => {
                       const name = pick(product.name, locale);
-                      const maxed = product.stock > 0 && item.qty >= product.stock;
+                      const remaining = product.sizeStock?.[item.size ?? ""] ?? product.stock;
+                      const maxed = item.qty >= Math.min(20, remaining);
                       return (
                         <motion.li
                           key={`${item.id}::${item.size ?? ""}`}
@@ -169,7 +170,7 @@ export default function CartDrawer({
                                     onChange={e => chooseSize(item.id, item.size, e.target.value)}>
                                     <option value="" disabled>{pdp("chooseSize")}</option>
                                     {product.sizes.map(size => <option key={size} value={size}
-                                      disabled={items.some(i => i !== item && i.id === item.id && i.size === size && i.qty + item.qty > 20)}>{size}</option>)}
+                                      disabled={product.sizeStock?.[size] === 0 || items.some(i => i !== item && i.id === item.id && i.size === size && i.qty + item.qty > Math.min(20, product.sizeStock?.[size] ?? product.stock))}>{size}</option>)}
                                   </select>
                                 )}
                               </div>

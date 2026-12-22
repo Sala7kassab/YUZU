@@ -83,7 +83,7 @@ export default function CheckoutForm({ products }: { products: BagProduct[] }) {
                 : t("errors.invalid")
       : null;
 
-  const overStock = new Set(totals?.lines.filter(l => !l.available).map(l => l.id));
+  const overStock = new Map(totals?.lines.filter(l => !l.available).map(l => [JSON.stringify([l.id, l.size]), l.stock]));
   const blocked = overStock.size > 0 || known.length === 0 || missing.length > 0 || !priced.ok;
   // Some bag lines cannot be priced at all (delisted product, or a broken line).
   const unavailable = missing.length > 0 || !priced.ok;
@@ -228,6 +228,7 @@ export default function CheckoutForm({ products }: { products: BagProduct[] }) {
                 const product = byId.get(line.id);
                 if (!product) return null;
                 const name = pick(product.name, locale);
+                const limit = overStock.get(JSON.stringify([line.id, line.size]));
                 return (
                   <li key={`${line.id}::${line.size ?? ""}`} className="flex gap-3 border-b border-ink/10 py-3 last:border-b-0">
                     <div className="relative h-16 w-12 shrink-0 overflow-hidden bg-white">
@@ -239,9 +240,9 @@ export default function CheckoutForm({ products }: { products: BagProduct[] }) {
                         {pick(product.color, locale)}
                         {line.size ? ` · ${line.size}` : ""} · ×{line.qty}
                       </p>
-                      {overStock.has(line.id) ? (
+                      {limit !== undefined ? (
                         <p className="mt-1 text-[11px] text-purple">
-                          {product.stock <= 0 ? t("soldOut") : t("stockLeft", { n: product.stock })}
+                          {limit <= 0 ? t("soldOut") : t("stockLeft", { n: limit })}
                         </p>
                       ) : null}
                     </div>

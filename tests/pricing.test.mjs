@@ -26,3 +26,8 @@ test("same size merges and prices come from catalog", () => {
 test("removed products are rejected", () => {
   assert.equal(computeTotalsSafe([line], []).error, "unknown_product");
 });
+test("stock from another size cannot fulfill this line", () => {
+  const {totals} = computeTotalsSafe([line, {...line, size: "M"}],
+    [{...product, sizeStock: {S: 1, M: 2}}]);
+  assert.deepEqual(totals.lines.map(l => l.available), [false, true]);
+});

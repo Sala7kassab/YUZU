@@ -29,7 +29,7 @@ export const MAX_CART_LINES = 40;
 export type CartLine = { id: string; size?: string; qty: number };
 
 /** The slice of a product pricing actually needs. */
-export type CatalogItem = Pick<Product, "id" | "slug" | "name" | "price" | "stock" | "sizes">;
+export type CatalogItem = Pick<Product, "id" | "slug" | "name" | "price" | "stock" | "sizeStock" | "sizes">;
 
 export type PricedLine = {
   id: string;
@@ -168,6 +168,8 @@ export function computeTotals(lines: CartLine[], catalog: readonly CatalogItem[]
   for (const l of merged.values()) {
     const product = byId.get(l.id);
     if (!product) throw new PricingError(l.id);
+    const stock = product.sizeStock ? (product.sizeStock[l.size ?? ""] ?? 0) : product.stock;
+    const quantity = product.sizeStock ? l.qty : (requested.get(l.id) ?? 0);
     const unitPrice = round(product.price);
     const lineTotal = round(unitPrice * l.qty);
     subtotal += lineTotal;
@@ -179,8 +181,8 @@ export function computeTotals(lines: CartLine[], catalog: readonly CatalogItem[]
       qty: l.qty,
       unitPrice,
       lineTotal,
-      stock: product.stock,
-      available: (requested.get(l.id) ?? 0) <= product.stock,
+      stock,
+      available: quantity <= stock,
     });
   }
 

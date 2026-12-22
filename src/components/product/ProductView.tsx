@@ -164,6 +164,8 @@ export default function ProductView({
                       setSize(s);
                       setNeed(false);
                     }}
+                    disabled={p.sizeStock?.[s] === 0}
+                    style={{ opacity: p.sizeStock?.[s] === 0 ? 0.4 : 1 }}
                     aria-pressed={size === s}
                     className={`relative h-11 min-w-12 border px-3 text-[13px] transition-colors ${
                       size === s ? "border-forest text-sand" : "border-ink/15 text-ink hover:border-ink/40"

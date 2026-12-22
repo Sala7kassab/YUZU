@@ -62,6 +62,9 @@ function mapProduct(row: Row): Product {
     details: Array.isArray(row.details) ? row.details.map((d) => toL(d, { en: "", ar: "" })) : [],
     sizes: strArray(row.sizes).map((size) => size.trim()).filter(Boolean),
     stock: num(row.stock),
+    ...(row.size_stock && typeof row.size_stock === "object"
+      ? { sizeStock: Object.fromEntries(Object.entries(row.size_stock).map(([k, v]) => [k, num(v)])) }
+      : {}),
     category: row.category === "bottoms" ? "bottoms" : "tops",
     ...(badge ? { badge } : {}),
   };
@@ -117,7 +120,7 @@ const loadProducts = cache(async (): Promise<Product[] | null> => {
   if (!supabase) return null;
   const { data, error } = await supabase
     .from("products")
-    .select("id,slug,name,color,color_hex,price,image,look_image,float_image,spin,description,details,sizes,stock,category,badge,sort")
+    .select("*")
     .order("sort", { ascending: true })
     .order("created_at", { ascending: false });
   if (error || !data) throw new Error("Could not load products", { cause: error });
@@ -193,8 +196,8 @@ export async function getShop() {
 
 // Keep gallery URLs, spin frames and long descriptions out of cart-only payloads.
 export function bagCatalog(products: Product[]) {
-  return products.map(({ id, slug, name, price, stock, sizes, image, color }) =>
-    ({ id, slug, name, price, stock, sizes, image, color }));
+  return products.map(({ id, slug, name, price, stock, sizeStock, sizes, image, color }) =>
+    ({ id, slug, name, price, stock, sizeStock, sizes, image, color }));
 }
 
 export async function getProduct(slug: string) {
