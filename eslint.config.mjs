@@ -11,6 +11,8 @@ const compat = new FlatCompat({
 
 const eslintConfig = [
   ...compat.extends("next/core-web-vitals", "next/typescript"),
+  // These deployment helpers use Node CommonJS by design.
+  { files: ["scripts/yuzu-*.cjs"], rules: { "@typescript-eslint/no-require-imports": "off" } },
   {
     ignores: [
       "node_modules/**",
