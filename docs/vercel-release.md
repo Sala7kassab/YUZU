@@ -1,15 +1,17 @@
-# YUZU mobile release
+# YUZU production runbook
 
-The complete storefront and admin source is held by Vercel. This repository branch contains a partial storefront and the release patch only. Avoid deploying the branch directly. Recover the full project before switching to Git deployments.
+GitHub contains a partial storefront. Do not connect automatic production deployment to this repository. The full admin and checkout sources are in the Vercel deployment. Until the original full sources have been restored, use redeploy of the full snapshot with both overrides, first targeting preview, then production after checking /en, /ar, /admin/login, /en/shop and /en/checkout. The patch runs once on the clean snapshot, never on previously patched build output. Keep the pinned commit immutable.
 
-- Previous production and rollback point: dpl_E5NeccmRKxS9aHmyQ2EtyztXXfz1
-- Tested preview: dpl_7uu6r3tJnWhroydB3JHggk84tcVq
-- Production build requested: dpl_3aR9pS9QYvh87CKF1PhowngYU5fw
+- Full source snapshot and rollback point dpl_8ZNuqcmt68YpYkkEFDBWyVTJvrVg
+- Preview dpl_GXLjfyd92oZAgda4uP1g88mq4vDP
+- Production dpl_7bSkwMB3QjcSEoGZDfcjtx2CZzJM
 
-To reproduce, redeploy the previous production ID on Vercel with a per-deployment buildCommand override. Use the exact pinned script below. The override is essential until the changes are incorporated in the full source. Never apply it twice to the same working directory.
-
+Install command
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Sala7kassab/YUZU/498b1e98de4a2b568ece46cec64557c88e2e291f/scripts/yuzu-live.cjs -o /tmp/yuzu-live.cjs && node /tmp/yuzu-live.cjs && npm run build
+for f in package.json package-lock.json;do curl -fsSL https://raw.githubusercontent.com/Sala7kassab/YUZU/518f88aaaf7d629edf789f5ff1b8f0fb91a29de4/$f -o "$f" || exit 1;done; npm ci --no-fund --no-audit
 ```
-
-Preview first. Confirm YUZU-mobile-verified in build output and check /en, /ar, /admin/login, /en/shop and /en/checkout. Check footer width at 320, 360, 390, 768 and 1440 px. A past or missing drop deadline should hide its entire badge. No database migration required. For rollback use the previous production deployment in Vercel.
+Build command
+```sh
+for f in yuzu-price.cjs yuzu-security.cjs;do curl -fsSL https://raw.githubusercontent.com/Sala7kassab/YUZU/518f88aaaf7d629edf789f5ff1b8f0fb91a29de4/scripts/$f -o "$f" || exit 1;done; node yuzu-security.cjs && npm run build
+```
+The security script includes the prior mobile, colour and optional price fixes. Recheck the security headers and sign-in page on the public alias. A successful sign-in page does not constitute an authenticated workflow test.
